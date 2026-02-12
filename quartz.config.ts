@@ -55,6 +55,7 @@ const config: QuartzConfig = {
   },
   plugins: {
     transformers: [
+      Plugin.SheetSearch(),
       Plugin.CalloutTemplates(),
       Plugin.Tabbers(),
       Plugin.TwitchEmbed(),
@@ -69,7 +70,10 @@ const config: QuartzConfig = {
         },
         keepBackground: false,
       }),
-      Plugin.ObsidianFlavoredMarkdown({enableInHtmlEmbed: false}),
+      Plugin.ObsidianFlavoredMarkdown({
+        parseBlockReferences: true,
+        enableInHtmlEmbed: false
+      }),
       Plugin.GitHubFlavoredMarkdown(),
       Plugin.TableOfContents(),
       Plugin.CrawlLinks({ markdownLinkResolution: "shortest" }),

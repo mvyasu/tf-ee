@@ -9,6 +9,7 @@ cover: og-image.png
 > This site is a work in progress! This means that many pages are incomplete and many are not even added!
 
 Welcome to the rabbit hole! This is an archive that documents easter eggs related to the video game known as [THE FINALS](https://www.reachthefinals.com/), ranging from a massive, long-running community puzzle to smaller, standalone secrets. Hunters can be involved with two distinct aspects:
+
 - **The Big Whoop**, a massive hunt involving images, clues, in-game discoveries, and passwords.
 - **Other Easter eggs** that exist outside the main hunt.
 
