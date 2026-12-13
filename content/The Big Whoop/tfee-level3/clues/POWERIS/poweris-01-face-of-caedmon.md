@@ -13,6 +13,9 @@ A faint face is hidden in the right half of the glowing dome. It matches the fac
 
 Cædmon is the earliest English poet whose name is known.
 
+> [!note] Needs a check
+> The face is very faint. The spot marked on the annotated image is a best guess from boosting the contrast, so confirm it against the original.
+
 ## Steps
 1. Raise the levels or contrast of the dome until the lighter face shape stands out from the glow.
 2. Compare it with the Cædmon window in St Andrew, Stoke Newington.
