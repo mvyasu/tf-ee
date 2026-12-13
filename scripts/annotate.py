@@ -23,7 +23,7 @@ JSON layout (pixel values are for a 3840 x 2160 image and scale with it):
 The decoded view is pasted right over the clue, so the image shows both where
 it is and what it looks like. The label goes beside the zoom if there is one.
 
-Needs Pillow and NumPy (pip install pillow numpy). Fonts (Barlow, OFL) are
+Needs Pillow and NumPy (pip install pillow numpy). Fonts (Barlow, and Saira for the numbers like the site; OFL) are
 downloaded once into ~/.cache/tf-ee-fonts.
 """
 import json
@@ -36,20 +36,27 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 YELLOW = (247, 187, 43)
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/{}/{}.ttf"
-FONTS = {"title": ("barlow", "Barlow-BoldItalic"), "note": ("barlowcondensed", "BarlowCondensed-MediumItalic")}
+FONTS = {
+    "title": ("barlow", "Barlow-BoldItalic"),
+    "note": ("barlowcondensed", "BarlowCondensed-MediumItalic"),
+    "number": ("saira", "Saira%5Bwdth,wght%5D"),  # the site's heading font
+}
 
 
 def font(kind, size):
     folder, name = FONTS[kind]
     cache = os.path.expanduser("~/.cache/tf-ee-fonts")
-    path = os.path.join(cache, name + ".ttf")
+    path = os.path.join(cache, name.split("%")[0] + ".ttf")
     if not os.path.exists(path):
         os.makedirs(cache, exist_ok=True)
         try:
             urllib.request.urlretrieve(FONT_URL.format(folder, name), path)
         except OSError:
             return ImageFont.load_default(size)
-    return ImageFont.truetype(path, size)
+    f = ImageFont.truetype(path, size)
+    if kind == "number":
+        f.set_variation_by_axes([700, 100])  # Bold, normal width, as on the site
+    return f
 
 
 def stretch(a, lo_p=1, hi_p=99.5):
@@ -91,11 +98,12 @@ def stack_rows(img, rows, gap):
 
 
 def lines_of(title, notes, tf, nf, upper=True):
-    return [(title.upper() if upper else title, tf, 1.12)] + [(n, nf, 1.2) for n in notes]
+    # the title line is tall enough for the number circle beside it
+    return [(title.upper() if upper else title, tf, 1.32)] + [(n, nf, 1.2) for n in notes]
 
 
 def badge_size(lines):
-    return round(lines[0][1].size * 1.0)
+    return round(lines[0][1].size * 1.45)
 
 
 def measure(d, lines, n=None):
@@ -117,12 +125,9 @@ def text_block(d, x, y, lines, align="left", n=None):
             x, w = x + b + b // 4, w - b - b // 4
         else:  # right-aligned: the circle hugs the title, not the widest line
             bx = x + w - d.textlength(lines[0][0], font=tf) - b - b // 4
-        cy = y + round(tf.size * 0.62)
+        cy = y + round(tf.size * 0.66)
         d.ellipse((bx, cy - b // 2, bx + b, cy + b // 2), fill=YELLOW)
-        nfont = font("title", round(b * 0.62))
-        label = str(n)
-        lw = d.textlength(label, font=nfont)
-        d.text((bx + (b - lw) / 2 - b * 0.03, cy), label, font=nfont, fill=(0, 0, 0), anchor="lm")
+        d.text((bx + b / 2, cy), str(n), font=font("number", round(b * 0.72)), fill=(0, 0, 0), anchor="mm")
     for t, f, k in lines:
         tw = d.textlength(t, font=f)
         d.text((x if align == "left" else x + w - tw, y), t, font=f, fill=YELLOW)
