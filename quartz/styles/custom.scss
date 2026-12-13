@@ -674,3 +674,115 @@ article *,
     }
   }
 }
+/* ==========================================================================
+   REDESIGN: explorer, table of contents, quieter chrome
+   ========================================================================== */
+
+// Explorer: plain text colour for folders and pages, dim chevrons with room
+// before the label, and guide lines that show what sits under what.
+.explorer {
+  .folder-icon {
+    color: var(--gray);
+    opacity: 0.7;
+    margin-right: 10px;
+    width: 12px;
+    height: 12px;
+    &:hover {
+      color: var(--darkgray);
+      opacity: 1;
+    }
+  }
+  .folder-container div > a,
+  .folder-container div > button span {
+    color: var(--darkgray);
+    font-weight: 400;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .folder-container div > a:hover {
+    color: var(--dark);
+  }
+  .folder-outer > ul {
+    margin-left: 5px;
+    padding-left: 17px;
+    border-left: 1px solid color-mix(in srgb, var(--lightgray) 70%, var(--light));
+  }
+  li > a {
+    color: var(--darkgray);
+    font-weight: 400;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    padding: 3px 0;
+    opacity: 1;
+    &:hover {
+      color: var(--dark);
+    }
+    &.active {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+  }
+}
+
+// Table of contents: tighter rows so numbered clues sit close together
+ul.toc-content.overflow {
+  & > li {
+    margin: 0;
+    line-height: 1.3;
+  }
+  & > li > a {
+    padding: 2px 0;
+  }
+}
+.toc-content li.depth-2 a[data-for] {
+  padding: 1px 0 !important;
+}
+
+// Search: type filter row and preview thumbnails on results
+.search .search-container .search-space {
+  .search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 0 2px;
+  }
+  .search-filter {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 5px;
+    border: none;
+    background: var(--lightgray);
+    color: var(--darkgray);
+    font-family: var(--headerFont);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    &.active {
+      background: var(--secondary);
+      color: var(--light);
+    }
+  }
+  .result-card.has-thumb {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .card-thumb {
+    width: 112px;
+    height: 63px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--lightgray);
+    background: #0e0e10;
+    margin: 0;
+  }
+  .card-text {
+    min-width: 0;
+  }
+  .card-where {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--gray);
+  }
+}

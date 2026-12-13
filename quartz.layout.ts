@@ -5,10 +5,10 @@ import * as Component from "./quartz/components"
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
   header: [],
-  afterBody: [],
+  afterBody: [Component.ClueGrid(), Component.EggTable()],
   footer: Component.Footer({
     links: {
-      "Wiki": "http://thefinals.wiki/wiki",
+      Wiki: "http://thefinals.wiki/wiki",
       "Discord Community": "http://discord.gg/thefinals",
     },
   }),
@@ -19,12 +19,21 @@ export const defaultContentPageLayout: PageLayout = {
   beforeBody: [
     Component.ConditionalRender({
       component: Component.Breadcrumbs(),
-      condition: (page) => page.fileData.slug !== "index",
+      condition: (page) =>
+        page.fileData.slug !== "index" && page.fileData.frontmatter?.type !== "clue",
     }),
-    Component.ArticleTitle(),
-    Component.ContentMeta(),
-    Component.TagList(),
-    Component.SheetSearch(),
+    Component.ConditionalRender({
+      component: Component.ArticleTitle(),
+      condition: (page) =>
+        page.fileData.slug !== "index" && page.fileData.frontmatter?.type !== "clue",
+    }),
+    Component.ConditionalRender({
+      component: Component.ContentMeta(),
+      condition: (page) =>
+        page.fileData.slug !== "index" && page.fileData.frontmatter?.type !== "clue",
+    }),
+    Component.ClueHeader(),
+    Component.HomeCards(),
   ],
   left: [
     Component.PageTitle(),
@@ -39,12 +48,17 @@ export const defaultContentPageLayout: PageLayout = {
         { Component: Component.ReaderMode() },
       ],
     }),
-    Component.Explorer(),
+    Component.Explorer({
+      filterFn: (node) =>
+        node.slugSegment !== "tags" &&
+        node.slugSegment !== "clues" &&
+        !(node.data?.tags ?? []).includes("clue"),
+    }),
   ],
   right: [
     Component.Graph(),
     Component.DesktopOnly(Component.TableOfContents()),
-    Component.Backlinks(),
+    Component.DesktopOnly(Component.ClueSiblings()),
   ],
 }
 
@@ -63,7 +77,12 @@ export const defaultListPageLayout: PageLayout = {
         { Component: Component.Darkmode() },
       ],
     }),
-    Component.Explorer(),
+    Component.Explorer({
+      filterFn: (node) =>
+        node.slugSegment !== "tags" &&
+        node.slugSegment !== "clues" &&
+        !(node.data?.tags ?? []).includes("clue"),
+    }),
   ],
   right: [],
 }

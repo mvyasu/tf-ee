@@ -39,6 +39,20 @@ export default ((userOpts?: Partial<SearchOptions>) => {
               aria-label={searchPlaceholder}
               placeholder={searchPlaceholder}
             />
+            <div class="search-filters" role="group" aria-label="Filter results">
+              <button type="button" class="search-filter active" data-kind="">
+                All
+              </button>
+              <button type="button" class="search-filter" data-kind="clue">
+                Clues
+              </button>
+              <button type="button" class="search-filter" data-kind="artwork">
+                Artworks
+              </button>
+              <button type="button" class="search-filter" data-kind="page">
+                Pages
+              </button>
+            </div>
             <div class="search-layout" data-preview={opts.enablePreview}></div>
           </div>
         </div>

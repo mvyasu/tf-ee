@@ -14,6 +14,7 @@ interface Item {
 // Can be expanded with things like "term" in the future
 type SearchType = "basic" | "tags"
 let searchType: SearchType = "basic"
+let kindFilter = ""
 let currentSearchTerm: string = ""
 const encoder = (str: string) => str.toLowerCase().split(/([^a-z]|[^\x00-\x7F])/)
 let index = new FlexSearch.Document<Item>({
@@ -294,16 +295,32 @@ async function setupSearch(searchElement: Element, currentSlug: FullSlug, data: 
     return new URL(resolveRelative(currentSlug, slug), location.toString())
   }
 
+  const imageSrc = (image?: string) => {
+    if (!image) return undefined
+    return /^https?:\/\//.test(image) ? image : resolveUrl(image as FullSlug).toString()
+  }
+
   const resultToHTML = ({ slug, title, content, tags }: Item) => {
     const htmlTags = tags.length > 0 ? `<ul class="tags">${tags.join("")}</ul>` : ``
+    const entry = data[slug]
+    const img = imageSrc(entry?.image)
     const itemTile = document.createElement("a")
     itemTile.classList.add("result-card")
+    if (img) itemTile.classList.add("has-thumb")
     itemTile.id = slug
     itemTile.href = resolveUrl(slug).toString()
+    const thumb = img
+      ? `<img class="card-thumb" src="${encodeURI(img)}" alt="" loading="lazy" />`
+      : ""
+    const where = entry?.where ? `<p class="card-where">${entry.where}</p>` : ""
     itemTile.innerHTML = `
-      <h3 class="card-title">${title}</h3>
-      ${htmlTags}
-      <p class="card-description">${content}</p>
+      ${thumb}
+      <div class="card-text">
+        <h3 class="card-title">${title}</h3>
+        ${where}
+        ${htmlTags}
+        <p class="card-description">${content}</p>
+      </div>
     `
     itemTile.addEventListener("click", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -445,8 +462,24 @@ async function setupSearch(searchElement: Element, currentSlug: FullSlug, data: 
       ...getByField("content"),
       ...getByField("tags"),
     ])
-    const finalResults = [...allIds].map((id) => formatForDisplay(currentSearchTerm, id))
+    const finalResults = [...allIds]
+      .filter((id) => !kindFilter || (data[idDataMap[id]]?.kind ?? "page") === kindFilter)
+      .map((id) => formatForDisplay(currentSearchTerm, id))
     await displayResults(finalResults)
+  }
+
+  // type filter row: All, Clues, Artworks, Pages
+  const filterButtons = Array.from(container.querySelectorAll<HTMLButtonElement>(".search-filter"))
+  const onFilter = (ev: MouseEvent) => {
+    const btn = ev.currentTarget as HTMLButtonElement
+    kindFilter = btn.dataset.kind ?? ""
+    filterButtons.forEach((b) => b.classList.toggle("active", b === btn))
+    searchBar.dispatchEvent(new Event("input"))
+    searchBar.focus()
+  }
+  for (const b of filterButtons) {
+    b.addEventListener("click", onFilter)
+    window.addCleanup(() => b.removeEventListener("click", onFilter))
   }
 
   document.addEventListener("keydown", shortcutHandler)
