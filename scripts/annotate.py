@@ -170,7 +170,7 @@ def main(spec_path, src, dst, steps_dir=None):
     clean = im.copy()  # decoded views are cut from the untouched image
     s = im.width / 3840
     d = ImageDraw.Draw(im)
-    line = max(2, round(4 * s))
+    line = max(3, round(7 * s))
     gap = round(14 * s)
     tf, nf = font("title", round(64 * s)), font("note", round(40 * s))
     frame = lambda x0, y0, x1, y1: d.rectangle((x0 - line, y0 - line, x1 + line - 1, y1 + line - 1), outline=YELLOW, width=line)
