@@ -1,0 +1,50 @@
+{
+  "artwork": "THE_FINALS_POWERIS_POWERIS_POWERIS_wallpaper.jpg",
+  "source": "https://www.thefinals.wiki/w/images/8/88/THE_FINALS_POWERIS_POWERIS_POWERIS_wallpaper.jpg",
+  "marks": [
+    {
+      "n": 1,
+      "label": "Face of Cædmon",
+      "box": [
+        1980,
+        400,
+        2450,
+        790
+      ],
+      "side": "above"
+    },
+    {
+      "n": 2,
+      "label": "3 1/2 5/2 4 13 15 14",
+      "box": [
+        3650,
+        2104,
+        3775,
+        2134
+      ],
+      "side": "above"
+    },
+    {
+      "n": 3,
+      "label": "19971016",
+      "box": [
+        1305,
+        812,
+        2492,
+        955
+      ],
+      "side": "left"
+    },
+    {
+      "n": 4,
+      "label": "Binary: IWEWHOTWOTHREE",
+      "box": [
+        1305,
+        788,
+        2492,
+        810
+      ],
+      "side": "left"
+    }
+  ]
+}
