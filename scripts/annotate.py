@@ -8,8 +8,9 @@ With steps_dir, each clue's decoded view is also saved there as
 <steps>-<NN>.png (prefix from "steps" in the JSON), for the clue pages.
 
 JSON layout (pixel values are for a 3840 x 2160 image and scale with it):
-  title     file name shown at the top
-  header_at [x, y] of the file name
+  artwork   file name
+  file_name_clue  optional {"n": 1, "at": [x, y], "notes": [...]}: draw the file
+            name at the top, numbered like a clue. Only when the name is a clue.
   steps     prefix for steps images
   marks: [{
     n        clue number (must match `number` on the clue page)
@@ -93,30 +94,53 @@ def lines_of(title, notes, tf, nf, upper=True):
     return [(title.upper() if upper else title, tf, 1.12)] + [(n, nf, 1.2) for n in notes]
 
 
-def measure(d, lines):
-    return max(d.textlength(t, font=f) for t, f, _ in lines), sum(int(f.size * k) for _, f, k in lines)
+def badge_size(lines):
+    return round(lines[0][1].size * 1.0)
 
 
-def text_block(d, x, y, lines, align="left"):
-    w, _ = measure(d, lines)
+def measure(d, lines, n=None):
+    w = max(d.textlength(t, font=f) for t, f, _ in lines)
+    if n is not None:
+        b = badge_size(lines)
+        w += b + b // 4
+    return w, sum(int(f.size * k) for _, f, k in lines)
+
+
+def text_block(d, x, y, lines, align="left", n=None):
+    """Title and notes, with the clue number in a yellow circle just before the title."""
+    w, _ = measure(d, lines, n)
+    if n is not None:
+        b = badge_size(lines)
+        tf = lines[0][1]
+        if align == "left":
+            bx = x
+            x, w = x + b + b // 4, w - b - b // 4
+        else:  # right-aligned: the circle hugs the title, not the widest line
+            bx = x + w - d.textlength(lines[0][0], font=tf) - b - b // 4
+        cy = y + round(tf.size * 0.62)
+        d.ellipse((bx, cy - b // 2, bx + b, cy + b // 2), fill=YELLOW)
+        nfont = font("title", round(b * 0.62))
+        label = str(n)
+        lw = d.textlength(label, font=nfont)
+        d.text((bx + (b - lw) / 2 - b * 0.03, cy), label, font=nfont, fill=(0, 0, 0), anchor="lm")
     for t, f, k in lines:
         tw = d.textlength(t, font=f)
         d.text((x if align == "left" else x + w - tw, y), t, font=f, fill=YELLOW)
         y += int(f.size * k)
 
 
-def place_text(d, rect, side, lines, gap):
+def place_text(d, rect, side, lines, gap, n=None):
     """Put a text block on one side of rect (x0, y0, x1, y1)."""
     x0, y0, x1, y1 = rect
-    tw, th = measure(d, lines)
+    tw, th = measure(d, lines, n)
     if side == "above":
-        text_block(d, x0, y0 - gap - th, lines)
+        text_block(d, x0, y0 - gap - th, lines, n=n)
     elif side == "below":
-        text_block(d, x0, y1 + gap, lines)
+        text_block(d, x0, y1 + gap, lines, n=n)
     elif side == "right":
-        text_block(d, x1 + gap * 2, (y0 + y1 - th) // 2, lines)
+        text_block(d, x1 + gap * 2, (y0 + y1 - th) // 2, lines, n=n)
     else:
-        text_block(d, x0 - gap * 2 - tw, (y0 + y1 - th) // 2, lines, align="right")
+        text_block(d, x0 - gap * 2 - tw, (y0 + y1 - th) // 2, lines, align="right", n=n)
 
 
 def connect(d, a, b, line):
@@ -146,10 +170,10 @@ def main(spec_path, src, dst, steps_dir=None):
     tf, nf = font("title", round(64 * s)), font("note", round(40 * s))
     frame = lambda x0, y0, x1, y1: d.rectangle((x0 - line, y0 - line, x1 + line - 1, y1 + line - 1), outline=YELLOW, width=line)
 
-    if spec.get("title"):
-        hx, hy = (round(v * s) for v in spec.get("header_at", [80, 50]))
-        text_block(d, hx, hy, lines_of(spec["title"], [spec["subtitle"]] if spec.get("subtitle") else [],
-                                       font("title", round(64 * s)), nf, upper=False))
+    name = spec.get("file_name_clue")
+    if name:  # only when the file name itself is a clue
+        hx, hy = (round(v * s) for v in name.get("at", [80, 50]))
+        text_block(d, hx, hy, lines_of(spec["artwork"], name.get("notes", []), tf, nf, upper=False), n=name["n"])
 
     for m in spec["marks"]:
         x0, y0, x1, y1 = m["box"]
@@ -181,7 +205,7 @@ def main(spec_path, src, dst, steps_dir=None):
 
         lab = m.get("label", {})
         lines = lines_of(lab.get("text", m.get("title", "")), lab.get("notes", []), tf, nf)
-        place_text(d, target, lab.get("side", "above"), lines, gap)
+        place_text(d, target, lab.get("side", "above"), lines, gap, n=m["n"])
 
     im.save(dst, quality=92)
 
