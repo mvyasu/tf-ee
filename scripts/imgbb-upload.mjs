@@ -1,5 +1,9 @@
 #!/usr/bin/env node
-// Upload clue images (annotated images, steps images) to imgbb and print their URLs.
+// Upload FINALIZED clue images (annotated images, steps images) to imgbb and print their URLs.
+// Only run this after the images have been reviewed and approved. The imgbb API
+// cannot put images in an album, so add them to the artwork's album on imgbb.com
+// afterwards. The API cannot delete either: each upload's delete link is saved
+// in annotations/uploads.json in case one has to be removed.
 //
 //   IMGBB_API_KEY=... node scripts/imgbb-upload.mjs <files...>
 //
@@ -39,7 +43,7 @@ for (const file of files) {
     process.exitCode = 1
     continue
   }
-  manifest[hash] = { file: basename(file), url: body.data.url, uploaded: new Date().toISOString().slice(0, 10) }
+  manifest[hash] = { file: basename(file), url: body.data.url, delete_url: body.data.delete_url, uploaded: new Date().toISOString().slice(0, 10) }
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n")
   console.log(`${basename(file)}\t${body.data.url}`)
 }

@@ -24,12 +24,12 @@ No images go in the repository.
    ```
    Every annotated image gets the same look: each clue's decoded view is pasted right over the spot where it is, framed in yellow, with its number in a yellow circle and a short label saying what it reads as. The file name is drawn only when it is itself a clue (`file_name_clue` in the JSON). Tiny clues also get a bigger zoom beside them. Each mark picks how it is decoded (`stretch`, `local`, `highpass`, ...) and which colour channel shows it best.
 4. **Steps images** come out of the same run, one per clue, in `steps/`.
-5. **Upload.**
+5. **Upload, only once the images are approved.**
    ```
    IMGBB_API_KEY=... NODE_USE_ENV_PROXY=1 node scripts/imgbb-upload.mjs annotated.jpg steps/*.png
    ```
-   It prints the URL of each file to put in the pages, and records each upload in `annotations/uploads.json`, so a file that has not changed is never uploaded twice. Official artwork is not uploaded: link the wiki's copy. Never commit the key. (`NODE_USE_ENV_PROXY=1` is only needed behind a proxy.)
-6. **Write the pages** from the templates. Status is one of `unsolved`, `deciphered`, `mostly-solved` or `solved`. Anything uncertain gets a `> [!note] Needs a check` callout, so a reviewer can find it.
+   Then add the uploads to the artwork's album on imgbb.com (the API can't do albums). It prints the URL of each file to put in the pages, and records each upload in `annotations/uploads.json`, so a file that has not changed is never uploaded twice. Official artwork is not uploaded: link the wiki's copy. Never commit the key. (`NODE_USE_ENV_PROXY=1` is only needed behind a proxy.)
+6. **Write the pages** from the templates. Until the images are uploaded, leave `ANNOTATED_IMAGE_URL` and a steps-image comment in their place, and share the image files for review. Status is one of `unsolved`, `deciphered`, `mostly-solved` or `solved`. Anything uncertain gets a `> [!note] Needs a check` callout, so a reviewer can find it.
 7. **Open a pull request.** You review the annotated image, the clue list and the "Needs a check" notes, then merge.
 
 ## Statuses

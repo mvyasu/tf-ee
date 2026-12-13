@@ -4,12 +4,11 @@ type: clue
 artwork: "[[THE_FINALS_POWERIS_POWERIS_POWERIS_wallpaper.jpg]]"
 number: 1
 status: deciphered
-image: https://i.ibb.co/DHn4w5m6/poweris-01.png
 tags:
   - clue
   - level-3
 ---
-![](https://i.ibb.co/DHn4w5m6/poweris-01.png)
+<!-- steps image: poweris-01.png, uploaded once approved -->
 
 ## Description
 A faint face is reflected in the puddle at the bottom right of the road. It matches the face of [Cædmon](https://en.wikipedia.org/wiki/C%C3%A6dmon) in a stained glass window at St Andrew, Stoke Newington, the London church that the clues in `THE_FINALS_powe_i_powe` pointed to.
