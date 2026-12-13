@@ -4,3 +4,4 @@ node_modules/
 *.af~tmp
 .obsidian/workspace.json
 /quartz/.quartz-cache
+__pycache__/
