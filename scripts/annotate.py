@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Draw an annotated artwork in the house style used by the existing
-annotated images: thin yellow boxes and connector lines, bold italic yellow
-titles with smaller italic notes, and a zoomed, decoded view of each clue.
+"""Draw an annotated artwork: each clue's decoded view is pasted over the
+spot where it is, framed in yellow, with a short label saying what it reads as.
 
     python3 scripts/annotate.py annotations/POWERIS.json original.jpg annotated.jpg [steps_dir]
 
@@ -9,19 +8,19 @@ With steps_dir, each clue's decoded view is also saved there as
 <steps>-<NN>.png (prefix from "steps" in the JSON), for the clue pages.
 
 JSON layout (pixel values are for a 3840 x 2160 image and scale with it):
-  title     file name shown at the top        subtitle  optional line under it
+  title     file name shown at the top
   header_at [x, y] of the file name
   steps     prefix for steps images
   marks: [{
     n        clue number (must match `number` on the clue page)
-    title    short name, drawn in capitals
-    note     list of short lines under the title
     box      [x0, y0, x1, y1] around the clue in the original
-    inset    {"at": [x, y], "width": w,          where the decoded view goes
-              "enhance": "stretch" | "local" | "highpass" | "columns" | "equalize" | "none",
-              "channel": "R" | "G" | "B" | "L", "radius": 12, "rows": 1,
-              "text": "above" | "right" | "left"} where the title goes
+    enhance  how to decode it: "stretch" | "local" | "highpass" | "columns" | "equalize" | "none"
+    channel  "R" | "G" | "B" | "L", radius for local/highpass
+    zoom     optional {"at": [x, y], "width": w, "rows": 1}: a bigger copy for tiny clues
+    label    {"text": "what it reads as", "notes": [...], "side": "above" | "below" | "left" | "right"}
   }]
+The decoded view is pasted right over the clue, so the image shows both where
+it is and what it looks like. The label goes beside the zoom if there is one.
 
 Needs Pillow and NumPy (pip install pillow numpy). Fonts (Barlow, OFL) are
 downloaded once into ~/.cache/tf-ee-fonts.
@@ -106,6 +105,36 @@ def text_block(d, x, y, lines, align="left"):
         y += int(f.size * k)
 
 
+def place_text(d, rect, side, lines, gap):
+    """Put a text block on one side of rect (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = rect
+    tw, th = measure(d, lines)
+    if side == "above":
+        text_block(d, x0, y0 - gap - th, lines)
+    elif side == "below":
+        text_block(d, x0, y1 + gap, lines)
+    elif side == "right":
+        text_block(d, x1 + gap * 2, (y0 + y1 - th) // 2, lines)
+    else:
+        text_block(d, x0 - gap * 2 - tw, (y0 + y1 - th) // 2, lines, align="right")
+
+
+def connect(d, a, b, line):
+    """Line from the side of rect a that faces rect b, to b."""
+    ax0, ay0, ax1, ay1 = a
+    bx0, by0, bx1, by1 = b
+    if bx0 > ax1:
+        my = (max(ay0, by0) + min(ay1, by1)) // 2 if max(ay0, by0) < min(ay1, by1) else None
+        seg = (ax1, my or (ay0 + ay1) // 2, bx0, my or (by0 + by1) // 2)
+    elif bx1 < ax0:
+        my = (max(ay0, by0) + min(ay1, by1)) // 2 if max(ay0, by0) < min(ay1, by1) else None
+        seg = (ax0, my or (ay0 + ay1) // 2, bx1, my or (by0 + by1) // 2)
+    else:
+        mx = (max(ax0, bx0) + min(ax1, bx1)) // 2
+        seg = (mx, ay0, mx, by1) if by1 < ay0 else (mx, ay1, mx, by0)
+    d.line(seg, fill=YELLOW, width=line)
+
+
 def main(spec_path, src, dst, steps_dir=None):
     spec = json.load(open(spec_path, encoding="utf-8"))
     im = Image.open(src).convert("RGB")
@@ -114,53 +143,45 @@ def main(spec_path, src, dst, steps_dir=None):
     d = ImageDraw.Draw(im)
     line = max(2, round(4 * s))
     gap = round(14 * s)
-    r = round(6 * s)
-    tf, nf = font("title", round(58 * s)), font("note", round(40 * s))
+    tf, nf = font("title", round(64 * s)), font("note", round(40 * s))
+    frame = lambda x0, y0, x1, y1: d.rectangle((x0 - line, y0 - line, x1 + line - 1, y1 + line - 1), outline=YELLOW, width=line)
 
     if spec.get("title"):
         hx, hy = (round(v * s) for v in spec.get("header_at", [80, 50]))
         text_block(d, hx, hy, lines_of(spec["title"], [spec["subtitle"]] if spec.get("subtitle") else [],
-                                       font("title", round(72 * s)), nf, upper=False))
+                                       font("title", round(64 * s)), nf, upper=False))
 
     for m in spec["marks"]:
         x0, y0, x1, y1 = m["box"]
-        d.rounded_rectangle((x0 - line, y0 - line, x1 + line, y1 + line), radius=r, outline=YELLOW, width=line)
-        inset = m.get("inset")
-        if not inset:
-            continue
-        crop = enhance(clean.crop((x0, y0, x1, y1)), inset.get("enhance", "stretch"),
-                       inset.get("channel", "L"), inset.get("radius", 12))
-        crop = stack_rows(crop, inset.get("rows", 1), max(1, round(crop.height * 0.08)))
+        decoded = enhance(clean.crop((x0, y0, x1, y1)), m.get("enhance", "stretch"),
+                          m.get("channel", "L"), m.get("radius", 12))
+        # the decoded view goes right on top of the clue, where it really is
+        im.paste(decoded, (x0, y0))
+        frame(x0, y0, x1, y1)
+        target = (x0 - line, y0 - line, x1 + line, y1 + line)
+
+        zoom = m.get("zoom")
+        if zoom:  # a bigger copy beside clues too small to read in place
+            big = stack_rows(decoded, zoom.get("rows", 1), max(1, round(decoded.height * 0.08)))
+            w = round(zoom["width"] * s)
+            h = round(big.height * w / big.width)
+            big = big.resize((w, h), Image.LANCZOS)
+            zx, zy = (round(v * s) for v in zoom["at"])
+            zrect = (zx - line, zy - line, zx + w + line, zy + h + line)
+            connect(d, target, zrect, line)
+            im.paste(big, (zx, zy))
+            frame(zx, zy, zx + w, zy + h)
+            target = zrect
+            out = big
+        else:
+            out = decoded
         if steps_dir:
-            step = crop.resize((crop.width * 2, crop.height * 2), Image.LANCZOS) if crop.width < 1200 else crop
+            step = out.resize((out.width * 2, out.height * 2), Image.LANCZOS) if out.width < 1200 else out
             step.save(f"{steps_dir}/{spec.get('steps', 'clue')}-{m['n']:02d}.png")
-        w = round(inset["width"] * s)
-        h = round(crop.height * w / crop.width)
-        crop = crop.resize((w, h), Image.LANCZOS)
-        ix, iy = (round(v * s) for v in inset["at"])
 
-        # connector from the clue's box to the nearest side of the decoded view
-        if ix > x1:
-            seg = (x1 + line, min(max(iy + h // 2, y0), y1), ix - line, iy + h // 2)
-        elif ix + w < x0:
-            seg = (x0 - line, min(max(iy + h // 2, y0), y1), ix + w + line, iy + h // 2)
-        else:
-            bx = min(max(ix + w // 2, x0), x1)
-            seg = (bx, y1 + line, bx, iy - line) if iy > y1 else (bx, y0 - line, bx, iy + h + line)
-        d.line(seg, fill=YELLOW, width=line)
-
-        im.paste(crop, (ix, iy))
-        d.rounded_rectangle((ix - line, iy - line, ix + w + line - 1, iy + h + line - 1), radius=r, outline=YELLOW, width=line)
-
-        lines = lines_of(m["title"], m.get("note", []), tf, nf)
-        tw, th = measure(d, lines)
-        where = inset.get("text", "above")
-        if where == "above":
-            text_block(d, ix, iy - gap - th, lines)
-        elif where == "right":
-            text_block(d, ix + w + gap * 2, iy - round(8 * s), lines)
-        else:
-            text_block(d, ix - gap * 2 - tw, iy - round(8 * s), lines, align="right")
+        lab = m.get("label", {})
+        lines = lines_of(lab.get("text", m.get("title", "")), lab.get("notes", []), tf, nf)
+        place_text(d, target, lab.get("side", "above"), lines, gap)
 
     im.save(dst, quality=92)
 

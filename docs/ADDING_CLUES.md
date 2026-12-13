@@ -22,7 +22,7 @@ No images go in the repository.
    ```
    python3 scripts/annotate.py annotations/POWERIS.json original.jpg annotated.jpg steps/
    ```
-   Every annotated image gets the same look: the file name at the top, a thin yellow box around each clue, a line to a zoomed and decoded view of it, and a bold italic title with short notes. Each mark picks how its view is decoded (`stretch`, `local`, `highpass`, ...) and which colour channel shows it best.
+   Every annotated image gets the same look: each clue's decoded view is pasted right over the spot where it is, framed in yellow, with a short label saying what it reads as. Tiny clues also get a bigger zoom beside them. Each mark picks how it is decoded (`stretch`, `local`, `highpass`, ...) and which colour channel shows it best.
 4. **Steps images** come out of the same run, one per clue, in `steps/`.
 5. **Upload.**
    ```
