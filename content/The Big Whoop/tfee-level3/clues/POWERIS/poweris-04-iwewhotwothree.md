@@ -4,10 +4,13 @@ type: clue
 artwork: "[[THE_FINALS_POWERIS_POWERIS_POWERIS_wallpaper.jpg]]"
 number: 4
 status: deciphered
+image: https://i.ibb.co/FLBdx2N4/poweris-04.png
 tags:
   - clue
   - level-3
 ---
+![](https://i.ibb.co/FLBdx2N4/poweris-04.png)
+
 ## Description
 A thin line of binary runs along the bottom edge of the dome, just above the logo panels. It converts to `IWEWHOTWOTHREE`, which can be read as I, WE, WHO, TWO, THREE.
 

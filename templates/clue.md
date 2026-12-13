@@ -4,12 +4,12 @@ type: clue
 artwork: "[[<artwork file name without .md>]]"
 number: <its number on the annotated image>
 status: <unsolved | deciphered | mostly-solved | solved>
-image: <R2 URL of the steps image>
+image: <imgbb URL of the steps image>
 tags:
   - clue
   - level-<N>
 ---
-![](<R2 URL of the steps image>)
+![](<imgbb URL of the steps image>)
 
 ## Description
 <Where it is in the artwork and what it means, in plain words.>

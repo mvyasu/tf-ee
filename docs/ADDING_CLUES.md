@@ -6,9 +6,9 @@ Every artwork is documented the same way, so the site looks consistent and most 
 
 | Piece | Where it goes |
 | --- | --- |
-| Original image | R2: `level-<N>/<artwork>/` |
-| Annotated image | R2, drawn by `scripts/annotate.py` from `annotations/<ARTWORK>.json` |
-| Steps image for each clue | R2, same folder |
+| Original image | Linked from THE FINALS Wiki (not re-uploaded) |
+| Annotated image | imgbb, drawn by `scripts/annotate.py` from `annotations/<ARTWORK>.json` |
+| Steps image for each clue | imgbb, saved by the same `annotate.py` run |
 | Artwork page | `content/The Big Whoop/tfee-level<N>/<file name>.md`, from `templates/artwork.md` |
 | One page per clue | `content/The Big Whoop/tfee-level<N>/clues/<ARTWORK>/<artwork>-<NN>-<name>.md`, from `templates/clue.md` |
 
@@ -20,15 +20,15 @@ No images go in the repository.
 2. **Find and place the clues.** Boost levels and contrast to find each clue, and write its number, label and box into `annotations/<ARTWORK>.json`. Clue numbers on the image must match `number` on the clue pages.
 3. **Draw the annotated image.**
    ```
-   python3 scripts/annotate.py annotations/POWERIS.json original.jpg annotated.jpg
+   python3 scripts/annotate.py annotations/POWERIS.json original.jpg annotated.jpg steps/
    ```
-   All annotated images use the same yellow boxes, numbered circles and black label tags.
-4. **Make a steps image for each clue**: a zoomed, contrast-boosted crop that shows the clue clearly.
+   Every annotated image gets the same look: the file name at the top, a thin yellow box around each clue, a line to a zoomed and decoded view of it, and a bold italic title with short notes. Each mark picks how its view is decoded (`stretch`, `local`, `highpass`, ...) and which colour channel shows it best.
+4. **Steps images** come out of the same run, one per clue, in `steps/`.
 5. **Upload.**
    ```
-   node scripts/r2-upload.mjs level-3/poweris original.jpg annotated.jpg Steps_*.png
+   IMGBB_API_KEY=... NODE_USE_ENV_PROXY=1 node scripts/imgbb-upload.mjs annotated.jpg steps/*.png
    ```
-   It prints the public URL of each file to put in the pages.
+   It prints the URL of each file to put in the pages, and records each upload in `annotations/uploads.json`, so a file that has not changed is never uploaded twice. Official artwork is not uploaded: link the wiki's copy. Never commit the key. (`NODE_USE_ENV_PROXY=1` is only needed behind a proxy.)
 6. **Write the pages** from the templates. Status is one of `unsolved`, `deciphered`, `mostly-solved` or `solved`. Anything uncertain gets a `> [!note] Needs a check` callout, so a reviewer can find it.
 7. **Open a pull request.** You review the annotated image, the clue list and the "Needs a check" notes, then merge.
 

@@ -1,50 +1,38 @@
 {
   "artwork": "THE_FINALS_POWERIS_POWERIS_POWERIS_wallpaper.jpg",
   "source": "https://www.thefinals.wiki/w/images/8/88/THE_FINALS_POWERIS_POWERIS_POWERIS_wallpaper.jpg",
+  "title": "FILENAME: THE_FINALS_POWERIS_POWERIS_POWERIS_wallpaper.jpg",
+  "subtitle": "Posted by Rob on January 24, 2025",
+  "header_at": [80, 50],
+  "steps": "poweris",
   "marks": [
     {
       "n": 1,
-      "label": "Face of Cædmon",
-      "box": [
-        1980,
-        400,
-        2450,
-        790
-      ],
-      "side": "above"
+      "title": "Face of Cædmon",
+      "note": ["Reflected in the puddle", "Matches the Cædmon window at", "St Andrew, Stoke Newington"],
+      "box": [2966, 1656, 3022, 1732],
+      "inset": {"at": [3260, 1180], "width": 380, "enhance": "stretch", "channel": "G", "text": "above"}
     },
     {
       "n": 2,
-      "label": "3 1/2 5/2 4 13 15 14",
-      "box": [
-        3650,
-        2104,
-        3775,
-        2134
-      ],
-      "side": "above"
+      "title": "Cædmon",
+      "note": ["3 1/2 5/2 4 13 15 14 in A1Z26", "1/2 and 5/2 are half an A and half an E, so Æ"],
+      "box": [3652, 2104, 3772, 2134],
+      "inset": {"at": [3060, 1830], "width": 700, "enhance": "stretch", "channel": "L", "text": "left"}
     },
     {
       "n": 3,
-      "label": "19971016",
-      "box": [
-        1305,
-        812,
-        2492,
-        955
-      ],
-      "side": "left"
+      "title": "19971016",
+      "note": ["One faint digit on each top panel", "October 16, 1997, when Lost in Space begins"],
+      "box": [1305, 812, 2492, 955],
+      "inset": {"at": [80, 900], "width": 1120, "enhance": "local", "channel": "G", "radius": 15, "text": "above"}
     },
     {
       "n": 4,
-      "label": "Binary: IWEWHOTWOTHREE",
-      "box": [
-        1305,
-        788,
-        2492,
-        810
-      ],
-      "side": "left"
+      "title": "Binary",
+      "note": ["Converts to IWEWHOTWOTHREE (I, WE, WHO, TWO, THREE)"],
+      "box": [1320, 793, 2492, 806],
+      "inset": {"at": [80, 420], "width": 1120, "enhance": "highpass", "channel": "G", "radius": 20, "rows": 3, "text": "above"}
     }
   ]
 }

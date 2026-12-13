@@ -1,7 +1,7 @@
 ---
 title: <Short name, e.g. POWERIS Wallpaper>
 type: artwork
-image: <R2 URL of the annotated image>
+image: <imgbb URL of the annotated image>
 description: An archive of information connected to an official artwork.
 date: <YYYY-MM-DDTHH:MM:SS when it was posted>
 tags:
@@ -11,10 +11,10 @@ draft: false
 ---
 ```tabs {alignment: "bottom", indexed: false}
 --- Original
-![](<R2 URL of the original>)
+![](<THE FINALS Wiki URL of the original>)
 
 --- Annotated (default)
-![](<R2 URL of the annotated image>)
+![](<imgbb URL of the annotated image>)
 ```
 
 > [!discord] [Discussion Thread](<Discord thread link>)
