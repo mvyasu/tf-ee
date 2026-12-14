@@ -14,9 +14,10 @@ JSON layout (pixel values are for a 3840 x 2160 image and scale with it):
   steps     prefix for steps images
   marks: [{
     n        clue number (must match `number` on the clue page)
+    part     optional suffix such as "a" when one clue has several marks
     box      [x0, y0, x1, y1] around the clue in the original
-    enhance  how to decode it: "stretch" | "local" | "highpass" | "columns" | "equalize" | "none"
-    channel  "R" | "G" | "B" | "L", radius for local/highpass
+    enhance  how to decode it: "stretch" | "local" | "highpass" | "columns" | "threshold" | "equalize" | "none"
+    channel  "R" | "G" | "B" | "L"; radius is the blur for local/highpass, or the cut-off for threshold
     zoom     optional {"at": [x, y], "width": w, "rows": 1}: a bigger copy for tiny clues
     label    {"text": "what it reads as", "notes": [...], "side": "above" | "below" | "left" | "right"}
   }]
@@ -82,6 +83,8 @@ def enhance(crop, mode, channel, radius=12):
         g = stretch(a - (cs[:, k:] - cs[:, :-k]) / k, 2, 98)
     elif mode == "columns":
         g = stretch(a - a.mean(axis=0, keepdims=True))
+    elif mode == "threshold":  # hard black and white at `radius` brightness, for pixel-exact shapes
+        g = Image.fromarray(np.where(a > radius, 255, 0).astype(np.uint8))
     elif mode == "equalize":
         g = ImageOps.equalize(ImageOps.autocontrast(g, cutoff=0.5))
     return g.convert("RGB")
@@ -194,7 +197,7 @@ def main(spec_path, src, dst, steps_dir=None):
             big = stack_rows(decoded, zoom.get("rows", 1), max(1, round(decoded.height * 0.08)))
             w = round(zoom["width"] * s)
             h = round(big.height * w / big.width)
-            big = big.resize((w, h), Image.LANCZOS)
+            big = big.resize((w, h), Image.NEAREST if m.get("enhance") == "threshold" else Image.LANCZOS)
             zx, zy = (round(v * s) for v in zoom["at"])
             zrect = (zx - line, zy - line, zx + w + line, zy + h + line)
             connect(d, target, zrect, line)
@@ -206,7 +209,7 @@ def main(spec_path, src, dst, steps_dir=None):
             out = decoded
         if steps_dir:
             step = out.resize((out.width * 2, out.height * 2), Image.LANCZOS) if out.width < 1200 else out
-            step.save(f"{steps_dir}/{spec.get('steps', 'clue')}-{m['n']:02d}.png")
+            step.save(f"{steps_dir}/{spec.get('steps', 'clue')}-{m['n']:02d}{m.get('part', '')}.png")
 
         lab = m.get("label", {})
         lines = lines_of(lab.get("text", m.get("title", "")), lab.get("notes", []), tf, nf)

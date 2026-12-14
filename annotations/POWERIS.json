@@ -92,6 +92,59 @@
         ],
         "side": "above"
       }
+    },
+    {
+      "n": 5,
+      "part": "a",
+      "box": [
+        702,
+        1219,
+        746,
+        1235
+      ],
+      "enhance": "stretch",
+      "channel": "G",
+      "zoom": {
+        "at": [
+          150,
+          1150
+        ],
+        "width": 420
+      },
+      "label": {
+        "text": "4, 4, 9, 2",
+        "notes": [
+          "Four 4px-wide bars, heights in pixels"
+        ],
+        "side": "above"
+      }
+    },
+    {
+      "n": 5,
+      "part": "b",
+      "box": [
+        2795,
+        240,
+        2805,
+        280
+      ],
+      "enhance": "threshold",
+      "channel": "R",
+      "zoom": {
+        "at": [
+          2960,
+          170
+        ],
+        "width": 120
+      },
+      "label": {
+        "text": "4, 4, 2, 9",
+        "notes": [
+          "Four 1px-wide bars on the antenna"
+        ],
+        "side": "right"
+      },
+      "radius": 100
     }
   ]
 }
