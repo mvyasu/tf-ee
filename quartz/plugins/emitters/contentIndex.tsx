@@ -19,6 +19,9 @@ export type ContentDetails = {
   richContent?: string
   date?: Date
   description?: string
+  kind?: string // "clue", "artwork" or "page", from the `type` frontmatter field
+  image?: string // preview image: a full URL or a path from the site root
+  where?: string // e.g. "Clue 2 in ISEUL-T Wallpaper"
 }
 
 interface Options {
@@ -99,6 +102,17 @@ export const ContentIndex: QuartzEmitterPlugin<Partial<Options>> = (opts) => {
     async *emit(ctx, content) {
       const cfg = ctx.cfg.configuration
       const linkIndex: ContentIndexMap = new Map()
+      // artwork titles by file name, so clue entries can say where they live
+      const titles = new Map<string, string>()
+      for (const [, file] of content) {
+        const name = (file.data.relativePath ?? "").split("/").pop()!.replace(/\.md$/, "")
+        titles.set(name, String(file.data.frontmatter?.title ?? name))
+      }
+      const previewImage = (v: unknown): string | undefined => {
+        const s = String(v ?? "").trim()
+        if (!s) return undefined
+        return /^https?:\/\//.test(s) || s.includes("/") ? s : "media/" + s
+      }
       for (const [tree, file] of content) {
         const slug = file.data.slug!
         const date = getDate(ctx.cfg.configuration, file.data) ?? new Date()
@@ -115,6 +129,20 @@ export const ContentIndex: QuartzEmitterPlugin<Partial<Options>> = (opts) => {
               : undefined,
             date: date,
             description: file.data.description ?? "",
+            kind: String(file.data.frontmatter?.type ?? "page"),
+            image: previewImage(file.data.frontmatter?.image),
+            where:
+              file.data.frontmatter?.type === "clue"
+                ? `Clue ${file.data.frontmatter?.number} in ${
+                    titles.get(
+                      String(file.data.frontmatter?.artwork ?? "")
+                        .replace(/^\[\[|\]\]$/g, "")
+                        .split("|")[0],
+                    ) ?? "an artwork"
+                  }`
+                : file.data.frontmatter?.type === "artwork"
+                  ? "Artwork"
+                  : undefined,
           })
         }
       }

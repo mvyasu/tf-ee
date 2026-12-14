@@ -25,3 +25,8 @@
     --callout-color: 158, 158, 158;
     --callout-icon: lucide-captions;
 }
+
+.callout[data-callout="metadata"] {
+    --callout-color: 158, 158, 158;
+    --callout-icon: lucide-file-text;
+}

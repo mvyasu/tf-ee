@@ -45,7 +45,7 @@ export const CalloutTemplates: QuartzTransformerPlugin = () => {
               
               node.value = node.value.replace(regex, (match, url) => {
                 // This function runs for EVERY match found in the code block
-                console.log(`🎯 [CalloutTemplates] Found nested match: ${match}`)
+                //console.log(`🎯 [CalloutTemplates] Found nested match: ${match}`)
                 
                 if (url) {
                   return `> [!eyed] [Eyed Message 👀](${url.trim()})`
