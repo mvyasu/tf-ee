@@ -124,11 +124,11 @@
       "part": "b",
       "box": [
         2795,
-        240,
+        236,
         2805,
-        280
+        284
       ],
-      "enhance": "threshold",
+      "enhance": "bumps",
       "channel": "R",
       "zoom": {
         "at": [
@@ -144,7 +144,8 @@
         ],
         "side": "right"
       },
-      "radius": 100
+      "radius": 2,
+      "level": 100
     }
   ]
 }

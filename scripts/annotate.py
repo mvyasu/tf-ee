@@ -16,8 +16,9 @@ JSON layout (pixel values are for a 3840 x 2160 image and scale with it):
     n        clue number (must match `number` on the clue page)
     part     optional suffix such as "a" when one clue has several marks
     box      [x0, y0, x1, y1] around the clue in the original
-    enhance  how to decode it: "stretch" | "local" | "highpass" | "columns" | "threshold" | "equalize" | "none"
-    channel  "R" | "G" | "B" | "L"; radius is the blur for local/highpass, or the cut-off for threshold
+    enhance  how to decode it: "stretch" | "local" | "highpass" | "columns" | "threshold" | "bumps" | "equalize" | "none"
+    channel  "R" | "G" | "B" | "L"; radius is the blur for local/highpass, the cut-off for threshold,
+             or the line width for bumps; level is the brightness cut-off for bumps
     zoom     optional {"at": [x, y], "width": w, "rows": 1}: a bigger copy for tiny clues
     label    {"text": "what it reads as", "notes": [...], "side": "above" | "below" | "left" | "right"}
   }]
@@ -65,7 +66,7 @@ def stretch(a, lo_p=1, hi_p=99.5):
     return Image.fromarray(np.clip((a - lo) / (hi - lo + 1e-6) * 255, 0, 255).astype(np.uint8))
 
 
-def enhance(crop, mode, channel, radius=12):
+def enhance(crop, mode, channel, radius=12, level=100):
     if mode == "none":
         return crop
     g = crop.convert("L") if channel == "L" else crop.split()["RGB".index(channel)]
@@ -85,6 +86,14 @@ def enhance(crop, mode, channel, radius=12):
         g = stretch(a - a.mean(axis=0, keepdims=True))
     elif mode == "threshold":  # hard black and white at `radius` brightness, for pixel-exact shapes
         g = Image.fromarray(np.where(a > radius, 255, 0).astype(np.uint8))
+    elif mode == "bumps":  # marks stuck to a thin line: per row, the first `radius` bright pixels are the line (dimmed), the rest are the marks (white)
+        bright = a > level
+        out = np.zeros_like(a)
+        for y in range(a.shape[0]):
+            xs = np.nonzero(bright[y])[0]
+            out[y, xs[:radius]] = 70
+            out[y, xs[radius:]] = 255
+        g = Image.fromarray(out.astype(np.uint8))
     elif mode == "equalize":
         g = ImageOps.equalize(ImageOps.autocontrast(g, cutoff=0.5))
     return g.convert("RGB")
@@ -186,7 +195,7 @@ def main(spec_path, src, dst, steps_dir=None):
     for m in spec["marks"]:
         x0, y0, x1, y1 = m["box"]
         decoded = enhance(clean.crop((x0, y0, x1, y1)), m.get("enhance", "stretch"),
-                          m.get("channel", "L"), m.get("radius", 12))
+                          m.get("channel", "L"), m.get("radius", 12), m.get("level", 100))
         # the decoded view goes right on top of the clue, where it really is
         im.paste(decoded, (x0, y0))
         frame(x0, y0, x1, y1)
@@ -197,7 +206,7 @@ def main(spec_path, src, dst, steps_dir=None):
             big = stack_rows(decoded, zoom.get("rows", 1), max(1, round(decoded.height * 0.08)))
             w = round(zoom["width"] * s)
             h = round(big.height * w / big.width)
-            big = big.resize((w, h), Image.NEAREST if m.get("enhance") == "threshold" else Image.LANCZOS)
+            big = big.resize((w, h), Image.NEAREST if m.get("enhance") in ("threshold", "bumps") else Image.LANCZOS)
             zx, zy = (round(v * s) for v in zoom["at"])
             zrect = (zx - line, zy - line, zx + w + line, zy + h + line)
             connect(d, target, zrect, line)
